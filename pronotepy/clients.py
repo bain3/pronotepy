@@ -621,6 +621,9 @@ class Client(ClientBase):
             date_to (Union[datetime.date, datetime.datetime]): second date,
                 if None, then to the end of day_from
 
+        Naive datetimes use the timetable's local time. Plain dates and
+        timezone-aware datetimes are interpreted as calendar dates at midnight.
+
         Returns:
             List[Lesson]: List of lessons
         """
@@ -637,13 +640,18 @@ class Client(ClientBase):
         }
         output = []
 
-        # convert date to datetime
-        if isinstance(date_from, datetime.date):
+        if (
+            not isinstance(date_from, datetime.datetime)
+            or date_from.utcoffset() is not None
+        ):
             date_from = datetime.datetime.combine(
                 date_from, datetime.datetime.min.time()
             )
 
-        if isinstance(date_to, datetime.date):
+        if date_to is not None and (
+            not isinstance(date_to, datetime.datetime)
+            or date_to.utcoffset() is not None
+        ):
             date_to = datetime.datetime.combine(date_to, datetime.datetime.min.time())
 
         if not date_to:
